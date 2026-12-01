@@ -1,5 +1,5 @@
-const CACHE_NAME = "diwa-shell-v1";
-const APP_SHELL = ["/", "/wallet-icon.svg"];
+const CACHE_NAME = "diwa-shell-v2";
+const APP_SHELL = ["/", "/offline.html", "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
           if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put("/", response.clone()));
           return response;
         })
-        .catch(() => caches.match("/").then((cached) => cached || Response.error()))
+        .catch(() => caches.match("/").then((cached) => cached || caches.match("/offline.html").then((offline) => offline || Response.error())))
     );
     return;
   }
