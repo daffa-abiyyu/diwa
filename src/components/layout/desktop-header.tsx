@@ -27,17 +27,14 @@ function HeaderContent({
           <Bell size={18} />
         </button>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="dashboard-profile"
-              aria-label="Open settings and account"
-            >
+          <DropdownMenuTrigger
+            className="dashboard-profile"
+            aria-label="Open settings and account"
+          >
               <span className="dashboard-avatar">
                 {(displayName || email || "D").slice(0, 2).toUpperCase()}
               </span>
               <ChevronDown size={14} />
-            </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={onProfile}>Settings</DropdownMenuItem>
