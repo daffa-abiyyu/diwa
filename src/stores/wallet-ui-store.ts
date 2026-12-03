@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
-export type WalletView = "overview" | "transactions" | "reports" | "accounts" | "settings";
+export type WalletView =
+  | "overview"
+  | "transactions"
+  | "reports"
+  | "accounts"
+  | "settings"
+  | "notifications";
 
 type WalletUiState = {
   view: WalletView;

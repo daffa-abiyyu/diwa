@@ -139,6 +139,12 @@ mengonfirmasi ulang kecuali ada perubahan requirement.
 
 ### 3.6 Keputusan UI/UX yang telah disetujui
 
+> **Pembaruan (redesign Glass UI):** pemilik proyek menyetujui redesign
+menyeluruh bergaya Modern Glassmorphism (frosted glass) yang tetap
+mempertahankan aksen biru dan tema light/dark/system. Poin di bawah yang
+bertentangan (white-first, "glassmorphism terbatas") digantikan oleh
+catatan ini dan bagian 16-17. Hindari gradient ungu/indigo tetap berlaku.
+
 Pertahankan arah desain berikut: - Dashboard V2 / Modern Dashboard
 sebagai desain dashboard utama; jangan menggabungkan konsep dashboard
 lama tanpa persetujuan. - Gaya visual clean, premium, minimal,
@@ -627,7 +633,13 @@ disetujui.
 
 - English dan Bahasa Indonesia.
 - Default language: English.
-- Semua UI text harus melalui sistem i18n terstruktur.
+- Implementasi: `LanguageProvider` + hook `useTranslation()` di
+  `src/components/providers/language-provider.tsx`; kamus di
+  `src/lib/i18n/translations.ts`. Pilihan bahasa disimpan di
+  `localStorage` (key `diwa-language`) dan diubah lewat `LanguageSwitcher`
+  (pill teranimasi) di Settings.
+- Semua UI text harus melalui sistem i18n terstruktur. Teks lama yang
+  masih hardcode dimigrasikan bertahap per halaman.
 - Jangan hardcode teks UI di setiap komponen.
 - Perubahan bahasa tidak mengubah data transaksi.
 - Tanggal, angka, dan currency mengikuti locale.
@@ -644,10 +656,15 @@ disetujui.
 
 ## 16. UI/UX dan accessibility
 
-Karakter visual: - Clean, minimalist, premium, elegant, modern. -
-White-first dengan cool-white/off-white canvas. - Blue futuristic
-accent. - Subtle gradient, soft shadow, dan glassmorphism terbatas. -
-Tidak berlebihan dalam blur, transparansi, animasi, atau dekorasi.
+Karakter visual: - Clean, premium, elegant, modern. - Modern
+Glassmorphism: permukaan frosted glass (`backdrop-blur`, border
+semi-transparan) di atas ambient mesh orbs (biru, cyan, emerald) yang
+bergerak pelan. - Light dan dark sama-sama didukung; blue futuristic
+accent tetap menjadi aksen utama. - Token glass ada di `globals.css`
+(`--glass-*`, `.glass`). - Animasi memakai `motion/react` (spring, stagger,
+`layoutId`), wajib menghormati `prefers-reduced-motion`
+(`MotionConfig reducedMotion="user"`). - Nominal uang memakai
+`tabular-nums`.
 
 Mobile UX: - Touch target sekitar minimal 44×44 px. - Bottom
 navigation. - Floating/sticky Add Transaction action yang mudah
@@ -668,11 +685,15 @@ support. - Reduced-motion support.
 
 ## 17. Navigation
 
-Mobile primary navigation: 1. Home. 2. Transactions. 3. Reports. 4.
-Settings.
+Mobile primary navigation (`BottomNav`, 5 slot): 1. Home. 2. Wallet. 3.
+Add Transaction (tombol tengah menonjol). 4. Reports. 5. Settings.
 
-Add Transaction harus selalu mudah dijangkau melalui floating action
-button atau action utama yang menonjol.
+Riwayat transaksi lengkap (search, filter, sort, detail) menjadi bagian
+dari halaman Wallet, bukan tab tersendiri. Desktop sidebar mengikuti
+item navigasi yang sama.
+
+Add Transaction membuka glass bottom sheet (`QuickTransactionModal`) dan
+harus selalu mudah dijangkau melalui tombol tengah yang menonjol.
 
 Fitur sekunder seperti Categories, Profile, Export, dan Account
 ditempatkan di Settings atau subpages. Hindari terlalu banyak menu
@@ -1047,3 +1068,18 @@ masih membutuhkan keputusan arsitektur atau persetujuan desain. 6. Untuk
 perubahan yang sudah jelas dan disetujui, implementasikan secara
 terfokus tanpa merusak bagian lain. 7. Jalankan pemeriksaan/test yang
 relevan dan laporkan hasil sebenarnya.
+
+
+---
+
+## Pembaruan desain (Neo-Brutalism) — menggantikan Glassmorphism & default English
+
+Pemilik proyek menyetujui: (1) desain **Neo-Brutalism** (border tebal, offset shadow,
+radius terkontrol) menggantikan Glassmorphism; (2) **default bahasa Indonesia**;
+(3) 18 warna aksen + custom color picker.
+
+- Semua warna/token ada di `src/app/globals.css`. Dilarang hex/arbitrary color di TSX.
+- Aksen digerakkan `--ac-l/--ac-c/--ac-h` (OKLCH) via `[data-accent]`; custom diset `ThemeProvider`.
+- Dark mode: outline & offset shadow mengikuti aksen aktif.
+- i18n: `src/lib/i18n/translations.ts` (key datar ber-namespace, type-safe, id & en wajib sama).
+- Cek string hardcoded: `node scripts/audit-i18n.mjs`.

@@ -2,7 +2,8 @@
 
 import { CircleHelp, Wallet } from "lucide-react";
 import type { WalletView } from "@/stores/wallet-ui-store";
-import { navItems } from "./navigation";
+import { useTranslation } from "@/components/providers/language-provider";
+import { getNavigationTarget, navItems } from "./navigation";
 
 type SidebarProps = {
   activeView: WalletView;
@@ -11,67 +12,50 @@ type SidebarProps = {
 };
 
 export function Sidebar({ activeView, onNavigate, onHelp }: SidebarProps) {
+  const { t } = useTranslation();
+  const active = getNavigationTarget(activeView);
   return (
     <aside className="wallet-sidebar hidden md:flex">
       <div className="flex items-center gap-3 px-3 py-4">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[3px_3px_0_var(--card-outline)]">
+        <div className="brand-mark">
           <Wallet size={21} />
         </div>
         <div>
           <p className="font-bold tracking-tight">diwa</p>
-          <p className="text-xs text-muted-foreground">Digital Wallet</p>
+          <p className="text-xs text-muted-foreground">{t("sidebar.tagline")}</p>
         </div>
       </div>
 
-      <p className="px-3 pb-2 pt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-        Menu utama
+      <p className="px-3 pb-2 pt-8 text-caption font-bold uppercase tracking-[0.16em] text-muted-foreground">
+        {t("sidebar.mainMenu")}
       </p>
 
       <nav className="space-y-1">
-        {navItems.slice(0, 2).map(({ id, label, icon: Icon }) => (
+        {navItems.map(({ id, labelKey, icon: Icon }) => (
           <button
             key={id}
             onClick={() => onNavigate(id)}
-            className={`wallet-nav-item ${activeView === id ? "active" : ""}`}
+            className={`wallet-nav-item ${active === id ? "active" : ""}`}
           >
             <Icon size={18} />
-            <span>{label}</span>
-          </button>
-        ))}
-
-        <button
-          onClick={() => onNavigate("accounts")}
-          className={`wallet-nav-item ${activeView === "accounts" ? "active" : ""}`}
-        >
-          <Wallet size={18} />
-          <span>Accounts</span>
-        </button>
-
-        {navItems.slice(2).map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            onClick={() => onNavigate(id)}
-            className={`wallet-nav-item ${activeView === id ? "active" : ""}`}
-          >
-            <Icon size={18} />
-            <span>{label}</span>
+            <span>{t(labelKey)}</span>
           </button>
         ))}
       </nav>
 
-      <div className="mt-auto rounded-2xl border-2 border-card-outline bg-card p-4 shadow-[3px_3px_0_var(--card-outline)]">
-        <div className="mb-3 flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <div className="mt-auto rounded-2xl border-2 border-outline bg-card p-4 shadow-brutal-sm">
+        <div className="mb-3 flex size-9 items-center justify-center rounded-xl bg-primary/15 text-primary-ink">
           <CircleHelp size={18} />
         </div>
-        <p className="text-sm font-bold">Butuh bantuan?</p>
+        <p className="text-sm font-bold">{t("sidebar.helpTitle")}</p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Pusat bantuan diwa siap membantu.
+          {t("sidebar.helpBody")}
         </p>
         <button
           onClick={onHelp}
-          className="mt-3 text-xs font-bold text-primary hover:underline"
+          className="mt-3 text-xs font-bold text-primary-ink hover:underline"
         >
-          Kunjungi pusat bantuan →
+          {t("sidebar.helpLink")}
         </button>
       </div>
     </aside>

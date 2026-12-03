@@ -1,3 +1,4 @@
+import { META_COLORS } from "@/lib/theme/meta-colors";
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -10,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
-    background_color: "#F6F7FB",
-    theme_color: "#F6F7FB",
+    background_color: META_COLORS.light,
+    theme_color: META_COLORS.light,
     icons: [
       { src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },

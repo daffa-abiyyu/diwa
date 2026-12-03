@@ -1,3 +1,4 @@
+import { LocalizedError } from "@/lib/i18n/errors";
 export type DeviceLockSettings = {
   enabled: boolean;
   pinSalt: string | null;
@@ -144,7 +145,7 @@ function hexToBytes(hex: string) {
 }
 
 export async function hashDevicePin(pin: string, salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16)))) {
-  if (!/^[0-9]{6}$/.test(pin)) throw new Error("PIN must contain 6 digits.");
+  if (!/^[0-9]{6}$/.test(pin)) throw new LocalizedError("errors.pinDigits", "PIN must contain 6 digits.");
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: hexToBytes(salt), iterations: 180_000, hash: "SHA-256" }, material, 256);
   return { salt, hash: bytesToHex(new Uint8Array(bits)) };
@@ -169,10 +170,10 @@ function fromBase64Url(value: string) {
 
 export async function registerLocalBiometric(userId: string) {
   if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials?.create) {
-    throw new Error("Biometric unlock isn't supported in this browser or device.");
+    throw new LocalizedError("errors.bioUnsupported", "Biometric unlock isn't supported in this browser or device.");
   }
   const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.();
-  if (!available) throw new Error("This device doesn't have a supported biometric authenticator.");
+  if (!available) throw new LocalizedError("errors.bioNoAuthenticator", "This device doesn't have a supported biometric authenticator.");
   const challenge = crypto.getRandomValues(new Uint8Array(32));
   const credential = await navigator.credentials.create({
     publicKey: {
@@ -185,12 +186,12 @@ export async function registerLocalBiometric(userId: string) {
       attestation: "none",
     },
   });
-  if (!(credential instanceof PublicKeyCredential)) throw new Error("Biometric setup was canceled.");
+  if (!(credential instanceof PublicKeyCredential)) throw new LocalizedError("errors.bioCanceled", "Biometric setup was canceled.");
   return toBase64Url(new Uint8Array(credential.rawId));
 }
 
 export async function verifyLocalBiometric(credentialId: string) {
-  if (!navigator.credentials?.get) throw new Error("Biometric unlock isn't supported in this browser.");
+  if (!navigator.credentials?.get) throw new LocalizedError("errors.bioUnsupportedBrowser", "Biometric unlock isn't supported in this browser.");
   const credential = await navigator.credentials.get({
     publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),

@@ -44,3 +44,14 @@ Open `http://localhost:3000`. Installing the PWA requires HTTPS. For iPhone edge
 - `tsc --noEmit` — passed.
 - `npm run build` — passed with Next.js 16.4.6 and self-hosted fonts.
 - Firebase sync, deployed security rules, real-device PWA behavior, OCR accuracy, and migration flow still need project/device verification.
+
+
+## Modern Glassmorphism UI
+
+The project already includes `framer-motion` in `dependencies` (`^13.3.0`), so no installation is required. If setting up from a clean checkout, run:
+
+```bash
+npm install
+```
+
+The glassmorphism visual layer is defined at the end of `src/app/globals.css`. Mobile navigation and page transitions use `framer-motion`. Language preference is persisted under `app_language` (`en` by default, `id` for Bahasa Indonesia).

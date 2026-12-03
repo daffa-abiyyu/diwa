@@ -1,32 +1,34 @@
 import { z } from "zod";
 
+// Error messages below are translation keys (see lib/i18n); UIs translate them with validationText().
+
 export const transactionItemSchema = z.object({
-  name: z.string().trim().min(1, "Enter an item name."),
-  quantity: z.number().int().min(1, "Quantity must be at least 1."),
-  unitPrice: z.number().int().min(0, "Unit price cannot be negative."),
+  name: z.string().trim().min(1, "validation.itemName"),
+  quantity: z.number().int().min(1, "validation.quantityMin"),
+  unitPrice: z.number().int().min(0, "validation.priceNegative"),
 });
 
 export const transactionFormSchema = z.object({
   type: z.enum(["expense", "income", "transfer"]),
-  amount: z.number().int().positive("Amount must be a positive whole number."),
+  amount: z.number().int().positive("validation.amountPositive"),
   title: z.string().trim().optional(),
-  account: z.string().min(1, "Choose an account."),
+  account: z.string().min(1, "validation.chooseAccount"),
   toAccount: z.string().optional(),
   category: z.string().optional(),
-  date: z.iso.date("Enter a valid date."),
+  date: z.iso.date("validation.validDate"),
   note: z.string().optional(),
   paymentMethod: z.string().optional(),
   items: z.array(transactionItemSchema),
   receiptName: z.string().optional(),
 }).superRefine((values, context) => {
   if (values.type !== "transfer" && !values.title?.trim()) {
-    context.addIssue({ code: "custom", path: ["title"], message: "Enter a transaction name." });
+    context.addIssue({ code: "custom", path: ["title"], message: "validation.txName" });
   }
   if (values.type !== "transfer" && !values.category) {
-    context.addIssue({ code: "custom", path: ["category"], message: "Choose a category." });
+    context.addIssue({ code: "custom", path: ["category"], message: "validation.chooseCategory" });
   }
   if (values.type === "transfer" && (!values.toAccount || values.toAccount === values.account)) {
-    context.addIssue({ code: "custom", path: ["toAccount"], message: "Choose a different destination account." });
+    context.addIssue({ code: "custom", path: ["toAccount"], message: "validation.differentDestination" });
   }
 });
 
@@ -34,10 +36,10 @@ export type TransactionFormValues = z.infer<typeof transactionFormSchema>;
 
 export const accountFormSchema = z.object({
   accountType: z.enum(["Bank", "E-Wallet", "Cash", "Other"]),
-  provider: z.string().trim().min(1, "Enter a provider."),
-  name: z.string().trim().min(1, "Enter an account name."),
-  balance: z.number().finite().min(0, "Balance cannot be negative."),
-  openingDate: z.iso.date("Enter a valid date."),
+  provider: z.string().trim().min(1, "validation.provider"),
+  name: z.string().trim().min(1, "validation.accountName"),
+  balance: z.number().finite().min(0, "validation.balanceNegative"),
+  openingDate: z.iso.date("validation.validDate"),
 });
 
 export type AccountFormValues = z.infer<typeof accountFormSchema>;

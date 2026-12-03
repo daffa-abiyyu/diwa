@@ -1,3 +1,4 @@
+import { LocalizedError } from "@/lib/i18n/errors";
 import Dexie, { type Table } from "dexie";
 import type { Account, Transaction, WalletData } from "@/lib/types/wallet";
 
@@ -100,7 +101,7 @@ export const diwaDb = new DiwaDatabase();
 
 export async function clearLocalWalletCache(userId: string) {
   const pending = await diwaDb.outbox.where("userId").equals(userId).count();
-  if (pending > 0) throw new Error("Sync or resolve pending changes before clearing this device's wallet data.");
+  if (pending > 0) throw new LocalizedError("errors.pendingSync", "Sync or resolve pending changes before clearing this device's wallet data.");
   await diwaDb.transaction("rw", [diwaDb.accounts, diwaDb.transactions, diwaDb.categories, diwaDb.outbox, diwaDb.conflicts, diwaDb.receipts, diwaDb.preferences], async () => {
     await Promise.all([
       diwaDb.accounts.where("userId").equals(userId).delete(),
@@ -115,8 +116,8 @@ export async function clearLocalWalletCache(userId: string) {
 }
 
 export async function queueReceipt(userId: string, transactionId: string, file: File, storagePath: string) {
-  if (file.size > 10 * 1024 * 1024) throw new Error("Receipt image must be smaller than 10 MB.");
-  if (!/^image\/(jpeg|png|webp|heic)$/i.test(file.type)) throw new Error("Choose a JPEG, PNG, WebP, or HEIC image.");
+  if (file.size > 10 * 1024 * 1024) throw new LocalizedError("errors.receiptTooLarge", "Receipt image must be smaller than 10 MB.");
+  if (!/^image\/(jpeg|png|webp|heic)$/i.test(file.type)) throw new LocalizedError("errors.receiptType", "Choose a JPEG, PNG, WebP, or HEIC image.");
   await diwaDb.receipts.put({
     id: transactionId, userId, transactionId, file, fileName: file.name,
     contentType: file.type, storagePath, uploadState: "pending",
@@ -129,7 +130,7 @@ export async function enqueueLocalOperation(operation: OutboxOperation) {
     if (operation.entity === "account") {
       const current = await diwaDb.accounts.get(key);
       const payload = operation.payload as Partial<Account>;
-      if (operation.operation === "delete" && !current) throw new Error("Cannot delete a local account that does not exist.");
+      if (operation.operation === "delete" && !current) throw new LocalizedError("errors.accountMissing", "Cannot delete a local account that does not exist.");
       const nextRecord: LocalAccount = {
         ...current,
         ...payload,
@@ -143,7 +144,7 @@ export async function enqueueLocalOperation(operation: OutboxOperation) {
     } else if (operation.entity === "transaction") {
       const current = await diwaDb.transactions.get(key);
       const payload = operation.payload as Partial<Transaction>;
-      if (operation.operation === "delete" && !current) throw new Error("Cannot delete a local transaction that does not exist.");
+      if (operation.operation === "delete" && !current) throw new LocalizedError("errors.transactionMissing", "Cannot delete a local transaction that does not exist.");
       const nextRecord: LocalTransaction = {
         ...current,
         ...payload,
